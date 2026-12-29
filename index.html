@@ -786,7 +786,7 @@ dialog{border-radius:18px;padding:22px;width:min(390px,94vw);max-height:95dvh;bo
   <path d="M18 6 6 18" />
   <path d="m6 6 12 12" />
 </svg>
-</button></div><div id="preview" class="checkboard"></div><div class="seg my-4"><button id="png">PNG</button><button id="svg">SVG</button></div><label class="row mb-4" id="sizeRow">Chiều rộng<select id="size"><option value="1200">1.200 px</option><option value="2048">2.048 px</option><option value="4096" selected>4.096 px</option><option value="8192">8.192 px</option></select></label><label class="row">Cắt sát nét chữ<input type="checkbox" role="switch" id="crop" checked></label><div id="dim" class="muted my-4 text-center"></div><p id="error" role="alert"></p><button class="primary w-full" id="save"><svg aria-hidden="true" class="ico size-5 shrink-0"
+</button></div><div id="preview" class="checkboard"></div><div class="seg my-4"><button id="png">PNG</button><button id="svg">SVG</button></div><label class="row mb-4" id="sizeRow">Chiều rộng<select id="size"><option value="1200">1.200 px</option><option value="2048">2.048 px</option><option value="4096" selected>4.096 px</option><option value="8192">8.192 px</option></select></label><label class="row mb-4" for="background">Nền ảnh<select id="background"><option value="transparent">Trong suốt</option><option value="white">Trắng</option><option value="cream">Kem</option></select></label><label class="row">Cắt sát nét chữ<input type="checkbox" role="switch" id="crop" checked></label><div id="dim" class="muted my-4 text-center"></div><p id="error" role="alert"></p><button class="primary w-full" id="save"><svg aria-hidden="true" class="ico size-5 shrink-0"
   class="lucide lucide-download"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -1267,6 +1267,19 @@ function prepare() {
     ? [b.x - pad, b.y - pad, b.width + 2 * pad, b.height + 2 * pad]
     : [0, 0, 800, 600];
   c.setAttribute("viewBox", box.join(" "));
+  const backgrounds = {
+    transparent: [null, "Nền trong suốt"],
+    white: ["#ffffff", "Nền trắng"],
+    cream: ["#fff1d1", "Nền kem"],
+  };
+  const [fill, backgroundLabel] = backgrounds[$("#background").value];
+  if (fill) {
+    const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    for (const [key, value] of Object.entries({x: box[0] - 1, y: box[1] - 1, width: box[2] + 2, height: box[3] + 2, fill})) {
+      rect.setAttribute(key, value);
+    }
+    c.prepend(rect);
+  }
   W = +$("#size").value;
   H = Math.round((W * box[3]) / box[2]);
   $("#preview").replaceChildren(c);
@@ -1275,7 +1288,7 @@ function prepare() {
   press($("#png"), mode === "png");
   $("#sizeRow").hidden = mode === "svg";
   $("#dim").textContent =
-    (mode === "svg" ? "SVG vector" : `${W} × ${H} px`) + " · Nền trong suốt";
+    (mode === "svg" ? "SVG vector" : `${W} × ${H} px`) + " · " + backgroundLabel;
   $("#save span").textContent = "Tải " + mode.toUpperCase();
   $("#error").textContent = "";
   $("#save").disabled = mode === "png" && W * H > 72000000;
@@ -1292,7 +1305,7 @@ for (let format of ["png", "svg"])
     mode = format;
     prepare();
   });
-$("#crop").onchange = $("#size").onchange = prepare;
+$("#crop").onchange = $("#size").onchange = $("#background").onchange = prepare;
 on("#save", async () => {
   let format = mode,
     w = W,
