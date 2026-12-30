@@ -53,7 +53,7 @@ const { pathToFileURL } = require("node:url");
     await page.click("#singleCandy");
     await page.click("#all");
     for (const type of ["svg", "png"]) {
-      await page.click("#export");
+      if (!(await page.locator("dialog[open]").count())) await page.click("#export");
       await page.click("#" + type);
       if (type === "png") await shot("export");
       const [file] = await Promise.all([
@@ -71,7 +71,9 @@ const { pathToFileURL } = require("node:url");
         assert.equal(data.readUInt32BE(16), 4096);
         assert.equal(data[25], 6);
       }
+      assert.equal(await page.locator("dialog[open]").count(), 1, "Export dialog stays open");
     }
+    await page.click("#close");
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator("aside").evaluate((e) => (e.scrollTop = 0));
     await shot("mobile");

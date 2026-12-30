@@ -64,7 +64,7 @@ const { resolve } = require("node:path");
             [rgba, rgba],
             `${mode} ${value} crop ${crop}`,
           );
-          await p.click("#export");
+          assert.equal(await p.locator("dialog[open]").count(), 1, "Export dialog stays open");
         }
       }
     await p.selectOption("#background", "cream");
